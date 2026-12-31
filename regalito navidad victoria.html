@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>regalito navidad victoria</title>
+    <!-- Tailwind CSS vía CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display y Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Paleta navideña cálida y elegante -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF6F0',
+                        creamDark: '#EFE7DA',
+                        pine: '#1F3A32',
+                        pineLight: '#2C5045',
+                        pineSoft: '#E5EDE9',
+                        burgundy: '#7A2E3A',
+                        burgundyLight: '#963D4B',
+                        gold: '#C59B5F',
+                        goldLight: '#E8D2AC',
+                        ink: '#2A231E',
+                        inkLight: '#63564C',
+                        ikeaBlue: '#0058A3',
+                        ikeaYellow: '#FFDB00'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF6F0;
+            color: #2A231E;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Fondo sutil de papel navideño con puntitos dorados */
+        .bg-christmas-paper {
+            background-image: radial-gradient(rgba(197, 155, 95, 0.28) 0.9px, transparent 0.9px);
+            background-size: 24px 24px;
+            background-color: #FAF6F0;
+        }
+
+        /* Animaciones suaves */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideStep {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translate(-50%, 16px); }
+            100% { opacity: 1; transform: translate(-50%, 0); }
+        }
+        @keyframes rainbowGlow {
+            0% { box-shadow: 0 0 18px #FF595E, 0 0 36px #FFCA3A; border-color: #FF595E; }
+            25% { box-shadow: 0 0 18px #FFCA3A, 0 0 36px #8AC926; border-color: #FFCA3A; }
+            50% { box-shadow: 0 0 18px #8AC926, 0 0 36px #1982C4; border-color: #8AC926; }
+            75% { box-shadow: 0 0 18px #1982C4, 0 0 36px #FF595E; border-color: #1982C4; }
+            100% { box-shadow: 0 0 18px #FF595E, 0 0 36px #FFCA3A; border-color: #FF595E; }
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.75); }
+        }
+
+        .animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        .animate-step { animation: slideStep 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-float { animation: floatSlow 3.8s ease-in-out infinite; }
+        .animate-toast { animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .party-frame {
+            animation: rainbowGlow 2.4s linear infinite;
+            background: linear-gradient(135deg, #1F3A32, #7A2E3A, #1F3A32);
+        }
+        .bulb {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: twinkle 1.1s ease-in-out infinite;
+        }
+        .bulb:nth-child(2n) { animation-delay: 0.25s; }
+        .bulb:nth-child(3n) { animation-delay: 0.55s; }
+
+        /* Visibilidad de pasos */
+        .step-panel { display: none; }
+        .step-panel.active { display: block; }
+
+        /* Piezas del rompecabezas IKEA 3x3 */
+        .puzzle-tile {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 2px 6px rgba(31, 58, 50, 0.18);
+            user-select: none;
+        }
+        .puzzle-tile:active { transform: scale(0.95); }
+        .puzzle-tile.selected {
+            transform: scale(0.92);
+            border: 3px solid #C59B5F;
+            box-shadow: 0 0 0 3px rgba(197, 155, 95, 0.45);
+        }
+
+        /* Canvas del Raspe y Gane */
+        #scratch-canvas {
+            touch-action: none;
+            cursor: crosshair;
+            transition: opacity 0.55s ease;
+        }
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -11px;
+            width: 22px;
+            height: 22px;
+            background-color: #FAF6F0;
+            border: 1px solid rgba(197, 155, 95, 0.45);
+            border-radius: 50%;
+        }
+        .ticket-divider::before { left: -35px; }
+        .ticket-divider::after { right: -35px; }
+
+        /* Canvas de confeti */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="bg-christmas-paper min-h-screen antialiased pb-16">
+
+    <!-- ==========================================================
+         PORTADA NAVIDEÑA INICIAL (PANTALLA COMPLETA)
+    =========================================================== -->
+    <div id="cover-screen" class="fixed inset-0 z-50 bg-gradient-to-b from-pine via-[#182E27] to-pine flex flex-col items-center justify-center p-6 text-center transition-all duration-700">
+        <!-- Guirnalda superior decorativa -->
+        <div class="absolute top-0 inset-x-0 flex justify-around px-2 py-3 text-xl opacity-90 pointer-events-none select-none">
+            <span>🎄</span><span>✨</span><span>🔔</span><span>⭐</span><span>🔔</span><span>✨</span><span>🎄</span>
+        </div>
+
+        <!-- Marco dorado con Viejito Pascuero ilustrado en SVG -->
+        <div class="relative w-48 h-48 mb-6 flex items-center justify-center animate-float">
+            <div class="absolute inset-0 rounded-full bg-gold/20 blur-xl"></div>
+            <div class="relative w-44 h-44 rounded-full bg-cream border-4 border-gold shadow-2xl flex items-center justify-center overflow-hidden">
+                <svg viewBox="0 0 180 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Fondo nocturno nevado -->
+                    <rect width="180" height="180" fill="#1F3A32"/>
+                    <circle cx="32" cy="36" r="2.5" fill="#E8D2AC" opacity="0.8"/>
+                    <circle cx="148" cy="42" r="2" fill="#E8D2AC" opacity="0.9"/>
+                    <circle cx="135" cy="90" r="2" fill="#FFFFFF" opacity="0.7"/>
+                    <circle cx="40" cy="110" r="2.5" fill="#FFFFFF" opacity="0.6"/>
+                    <circle cx="90" cy="18" r="1.8" fill="#E8D2AC" opacity="0.8"/>
+                    <!-- Traje rojo -->
+                    <path d="M35 180 C35 130 145 130 145 180 Z" fill="#B52B36"/>
+                    <rect x="82" y="136" width="16" height="44" fill="#FAF6F0"/>
+                    <!-- Cara -->
+                    <circle cx="90" cy="92" r="34" fill="#F7D5B4"/>
+                    <!-- Barba esponjosa -->
+                    <path d="M52 94 C48 135 72 154 90 156 C108 154 132 135 128 94 C118 108 105 112 90 112 C75 112 62 108 52 94 Z" fill="#FFFFFF"/>
+                    <!-- Bigote -->
+                    <path d="M68 104 Q79 95 90 104 Q101 95 112 104 Q101 114 90 108 Q79 114 68 104 Z" fill="#FAF6F0"/>
+                    <!-- Mejillas sonrojadas -->
+                    <circle cx="70" cy="94" r="6" fill="#F29E9E" opacity="0.65"/>
+                    <circle cx="110" cy="94" r="6" fill="#F29E9E" opacity="0.65"/>
+                    <!-- Ojos alegres -->
+                    <circle cx="76" cy="84" r="3.5" fill="#2A231E"/>
+                    <circle cx="104" cy="84" r="3.5" fill="#2A231E"/>
+                    <circle cx="77" cy="83" r="1.1" fill="#FFFFFF"/>
+                    <circle cx="105" cy="83" r="1.1" fill="#FFFFFF"/>
+                    <!-- Nariz -->
+                    <circle cx="90" cy="93" r="6" fill="#E68A7E"/>
+                    <!-- Gorro de Viejito Pascuero -->
+                    <path d="M54 72 C56 32 118 28 138 62 C130 68 124 72 126 72 Z" fill="#B52B36"/>
+                    <rect x="50" y="65" width="80" height="14" rx="7" fill="#FFFFFF"/>
+                    <circle cx="139" cy="64" r="9" fill="#FFFFFF"/>
+                </svg>
+            </div>
+        </div>
+
+        <p class="text-[11px] uppercase tracking-[0.28em] text-goldLight font-semibold mb-2">
+            ✦ Edición Especial · Navidad ✦
+        </p>
+        <h1 class="font-serif text-4xl font-bold text-cream leading-tight mb-3 drop-shadow">
+            ¡Feliz Navidad,<br>Victoria!
+        </h1>
+        <p class="text-sm text-cream/85 max-w-xs leading-relaxed mb-7">
+            Preparé un pequeño regalito interactivo lleno de risas, recuerdos y una sorpresa para ti. 🎁
+        </p>
+
+        <button id="open-gift-cover-btn" type="button" class="px-8 py-4 rounded-full bg-gold hover:bg-goldLight text-pine font-bold text-sm tracking-wide shadow-2xl border-2 border-cream/60 transition active:scale-95 flex items-center gap-2">
+            <span>Abrir mi regalo</span>
+            <span>🎄✨</span>
+        </button>
+
+        <!-- Decoración inferior -->
+        <div class="absolute bottom-4 inset-x-0 flex justify-center gap-4 text-lg opacity-85 pointer-events-none select-none">
+            <span>❄️</span><span>🎁</span><span>🦌</span><span>🎁</span><span>❄️</span>
+        </div>
+    </div>
+
+    <!-- Canvas para confeti y destellos -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==========================================================
+         BARRA SUPERIOR + PROGRESO (6 PASOS)
+    =========================================================== -->
+    <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-gold/25">
+        <div class="max-w-md mx-auto px-5 py-3.5">
+            <div class="flex items-center justify-between mb-2">
+                <span class="font-serif text-sm font-semibold text-pine flex items-center gap-1.5">
+                    <span class="text-gold">✦</span> Para Victoria · Navidad
+                </span>
+                <span id="step-indicator" class="text-[11px] font-semibold uppercase tracking-widest text-burgundy">
+                    Paso 1 de 6
+                </span>
+            </div>
+            <div class="w-full h-1.5 bg-creamDark rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-pine via-gold to-burgundy rounded-full transition-all duration-500 ease-out" style="width: 16.66%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-5 pt-6">
+
+        <!-- ======================================================
+             PASO 1: VILLANCICO + BOTÓN "SALTAR" JUGUETÓN (8 INTENTOS)
+        ======================================================= -->
+        <section id="step-1" class="step-panel active animate-step">
+            <div class="text-center mb-5">
+                <span class="inline-block px-3 py-1 rounded-full bg-pineSoft text-pine text-[11px] font-semibold uppercase tracking-wider border border-gold/30 mb-2">
+                    Paso 1 · Promesa cumplida
+                </span>
+                <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-pine leading-tight mb-2">
+                    ¡Feliz Navidad, Victoria! ✨
+                </h1>
+                <p class="text-sm text-inkLight leading-relaxed">
+                    Te prometí que algún día te enviaría un villancico navideño y que te iba a cambiar la vida...
+                    <br><strong class="text-pine">Bueno, llegó ese día.</strong>
+                </p>
+            </div>
+
+            <!-- Tarjeta visual con portada del video de YouTube (sin iframe automático para evitar Error 153) -->
+            <div class="bg-white/95 rounded-3xl p-4 border border-gold/40 shadow-md mb-5">
+                <a id="yt-cover" href="#" target="_blank" rel="noopener noreferrer" class="block rounded-2xl overflow-hidden bg-pine aspect-video mb-3 relative border border-gold/30 group">
+                    <img id="yt-thumb" src="" alt="Villancico Navideño" class="w-full h-full object-cover transition duration-300 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-pine/35 flex flex-col items-center justify-center p-4 text-center">
+                        <span class="w-14 h-14 rounded-full bg-burgundy text-cream flex items-center justify-center text-xl shadow-xl border-2 border-goldLight mb-2 group-hover:scale-110 transition">
+                            ▶
+                        </span>
+                        <span class="text-xs font-semibold text-white bg-pine/80 px-3.5 py-1 rounded-full backdrop-blur-sm border border-gold/40">
+                            Ver villancico en YouTube ↗
+                        </span>
+                    </div>
+                </a>
+
+                <div class="flex gap-2">
+                    <button id="play-synth-btn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-burgundy hover:bg-burgundyLight text-cream text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 shadow-sm">
+                        <span id="synth-icon">🔊</span>
+                        <span id="synth-label">Tocar melodía festiva</span>
+                    </button>
+                    <a id="yt-external-link" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 rounded-xl bg-creamDark hover:bg-goldLight/40 text-pine text-xs font-semibold transition flex items-center justify-center gap-1 border border-gold/30">
+                        YouTube ↗
+                    </a>
+                </div>
+            </div>
+
+            <!-- Mensajes del botón que se escapa -->
+            <div class="text-center mb-3">
+                <p id="dodge-msg" class="text-sm font-semibold text-burgundy min-h-[1.5rem]">
+                    ¿Quieres saltar esta obra maestra? Atrapa mi cara 👇
+                </p>
+                <p id="dodge-counter" class="text-[11px] text-inkLight">
+                    Intento 0 de 8
+                </p>
+            </div>
+
+            <!-- Zona visual de referencia para ubicar el botón al inicio -->
+            <div id="dodge-zone" class="relative h-36 w-full rounded-2xl bg-pineSoft/50 border border-dashed border-gold/50 flex items-center justify-center">
+            </div>
+
+            <!-- Botón flotante "Saltar" el doble de grande con foto circular de Jorge -->
+            <button id="dodge-btn" type="button" class="fixed z-40 flex items-center gap-3.5 pl-2.5 pr-6 py-2.5 rounded-full bg-pine text-cream shadow-2xl border-4 border-gold transition-all duration-150 active:scale-95">
+                <img id="dodge-face-img" src="" alt="Cara de Jorge" class="w-20 h-20 rounded-full object-cover border-4 border-goldLight bg-cream shadow-inner">
+                <span class="text-base font-extrabold whitespace-nowrap tracking-wide">Saltar ⏭️</span>
+            </button>
+        </section>
+
+        <!-- ======================================================
+             PASO 2: RASPE Y GANE DE LA SUERTE
+        ======================================================= -->
+        <section id="step-2" class="step-panel animate-step">
+            <div class="text-center mb-5">
+                <span class="inline-block px-3 py-1 rounded-full bg-pineSoft text-pine text-[11px] font-semibold uppercase tracking-wider border border-gold/30 mb-2">
+                    Paso 2 · Raspe de la suerte
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-pine mb-1.5">
+                    Antes de tu regalo...
+                </h2>
+                <p class="text-sm text-inkLight">
+                    Tienes que probar suerte en un raspe ✨ Raspa la tarjeta con tu dedo.
+                </p>
+            </div>
+
+            <div class="bg-white/95 rounded-3xl p-4 border border-gold/40 shadow-md mb-4">
+                <div id="scratch-container" class="relative w-full max-w-[320px] aspect-[4/5] mx-auto rounded-2xl overflow-hidden border-2 border-gold/50 shadow-inner bg-creamDark select-none">
+                    <!-- Imagen secreta debajo del raspe -->
+                    <img id="scratch-secret-img" src="" alt="Sorpresa del raspe" class="w-full h-full object-cover">
+                    <!-- Capa raspable -->
+                    <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full"></canvas>
+                </div>
+
+                <!-- Mensaje que aparece al terminar de raspar -->
+                <div id="scratch-reveal-msg" class="hidden mt-4 text-center animate-fade-in">
+                    <p class="font-serif text-lg font-semibold text-pine mb-1">
+                        ¡Ganaste el mejor premio! 🎉
+                    </p>
+                    <p class="text-sm text-inkLight leading-relaxed mb-4">
+                        Espero que nunca nos falten los momentos en donde podamos aprovechar juntitos ✨🤍
+                    </p>
+                    <button id="to-step-3-btn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-pine hover:bg-pineLight text-cream font-semibold text-sm shadow-lg transition active:scale-95 border border-gold/40">
+                        Continuar a mi regalo 🎁
+                    </button>
+                </div>
+
+                <p id="scratch-status" class="text-center text-xs text-inkLight mt-3 font-medium">
+                    Raspa la lámina dorada para descubrir qué hay debajo 🪙
+                </p>
+            </div>
+
+            <div class="text-center">
+                <button id="solve-scratch-btn" type="button" class="text-xs font-semibold text-pine/80 hover:text-burgundy underline underline-offset-4 transition py-2 px-3">
+                    Raspar todo de una vez ✨
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================
+             PASO 3: BROMITA DE NAVIDAD ("¡TU REGALITO SOY YO!")
+        ======================================================= -->
+        <section id="step-3" class="step-panel animate-step">
+            <!-- 3A: Foto/caricatura de ella haciendo caritas locas -->
+            <div id="prank-intro" class="text-center">
+                <span class="inline-block px-3 py-1 rounded-full bg-pineSoft text-pine text-[11px] font-semibold uppercase tracking-wider border border-gold/30 mb-2">
+                    Paso 3 · ¡Felicitaciones!
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-pine mb-3">
+                    Esa carita cuando abres un regalo...
+                </h2>
+
+                <div class="bg-white/95 p-3 rounded-3xl border border-gold/45 shadow-md mb-5 inline-block w-full max-w-[280px]">
+                    <img id="victoria-funny-img" src="" alt="Victoria haciendo caritas locas" class="w-full aspect-[4/5] object-cover rounded-2xl bg-creamDark">
+                    <p class="text-[11px] text-inkLight mt-2 italic">
+                        Evidencia oficial de tus caritas locas 😜
+                    </p>
+                </div>
+
+                <button id="reveal-prank-btn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-pine hover:bg-pineLight text-cream font-semibold text-sm shadow-lg shadow-pine/20 transition active:scale-95 border border-gold/40">
+                    ¡A ver cuál es mi regalo! 🎁
+                </button>
+            </div>
+
+            <!-- 3B: Luces, colores y confeti -->
+            <div id="prank-party" class="hidden text-center">
+                <div class="party-frame rounded-3xl p-5 border-4 text-cream relative overflow-hidden mb-5">
+                    <div class="flex justify-center gap-2.5 mb-4">
+                        <span class="bulb bg-[#FF595E]"></span>
+                        <span class="bulb bg-[#FFCA3A]"></span>
+                        <span class="bulb bg-[#8AC926]"></span>
+                        <span class="bulb bg-[#1982C4]"></span>
+                        <span class="bulb bg-[#FF595E]"></span>
+                        <span class="bulb bg-[#FFCA3A]"></span>
+                        <span class="bulb bg-[#8AC926]"></span>
+                        <span class="bulb bg-[#1982C4]"></span>
+                    </div>
+
+                    <p class="text-xs uppercase tracking-[0.22em] text-goldLight font-bold mb-2">
+                        ✨ Edición Limitada ✨
+                    </p>
+                    <h2 class="font-serif text-3xl font-bold text-white leading-tight mb-4 drop-shadow">
+                        ¡Tu regalito de Navidad soy yo! 🎅✨
+                    </h2>
+
+                    <div class="relative w-36 h-36 mx-auto mb-4">
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-[#FF595E] via-[#FFCA3A] to-[#1982C4] animate-spin" style="animation-duration: 5s;"></div>
+                        <img id="sender-gift-img" src="" alt="Jorge regalito de Navidad" class="absolute inset-1.5 w-[calc(100%-12px)] h-[calc(100%-12px)] rounded-full object-cover border-2 border-white bg-cream">
+                    </div>
+
+                    <p class="text-xs text-white/90 font-medium">
+                        (Incluye risas, chistes fomes y cero muebles sin armar)
+                    </p>
+
+                    <div class="flex justify-center gap-2.5 mt-4">
+                        <span class="bulb bg-[#1982C4]"></span>
+                        <span class="bulb bg-[#8AC926]"></span>
+                        <span class="bulb bg-[#FFCA3A]"></span>
+                        <span class="bulb bg-[#FF595E]"></span>
+                        <span class="bulb bg-[#1982C4]"></span>
+                        <span class="bulb bg-[#8AC926]"></span>
+                    </div>
+                </div>
+
+                <button id="see-truth-btn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-burgundy hover:bg-burgundyLight text-cream font-semibold text-sm shadow-lg transition active:scale-95 border border-goldLight/30">
+                    ¿En serio?...
+                </button>
+            </div>
+
+            <!-- 3C: ¡Era bromita! -->
+            <div id="prank-truth" class="hidden text-center">
+                <div class="bg-white/95 rounded-3xl p-7 border border-gold/50 shadow-xl mb-5">
+                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-pineSoft flex items-center justify-center text-3xl animate-float border border-gold/40">
+                        😄
+                    </div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-burgundy font-semibold mb-1.5">Confesión</p>
+                    <h2 class="font-serif text-3xl font-semibold text-pine mb-3">
+                        ¡Era bromita!
+                    </h2>
+                    <p class="text-base text-ink leading-relaxed mb-2 font-medium">
+                        Estoy muy muy muy feliz de conocerte, Victoria. 🤍
+                    </p>
+                    <p class="text-sm text-inkLight leading-relaxed">
+                        Antes de revelarte el regalo real, quiero abrir contigo tres pequeños momentitos y recuerdos.
+                    </p>
+                </div>
+
+                <button id="to-step-4-btn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-pine hover:bg-pineLight text-cream font-semibold text-sm shadow-lg transition active:scale-95 border border-gold/40">
+                    Abrir los 3 momentos ✉️
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================
+             PASO 4: LOS 3 MOMENTOS FAVORITOS ("ÁBREME")
+        ======================================================= -->
+        <section id="step-4" class="step-panel animate-step">
+            <div class="text-center mb-5">
+                <span class="inline-block px-3 py-1 rounded-full bg-pineSoft text-pine text-[11px] font-semibold uppercase tracking-wider border border-gold/30 mb-2">
+                    Paso 4 · 3 Momentos
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-pine mb-1.5">
+                    Toca cada sobre para abrirlo
+                </h2>
+                <p class="text-sm text-inkLight">
+                    Tres pequeños detalles para recordar lo especial que eres ✨
+                </p>
+            </div>
+
+            <div id="moments-grid" class="grid grid-cols-1 gap-4 mb-6">
+                <!-- Sobres renderizados desde CONFIG.momentos -->
+            </div>
+
+            <button id="to-step-5-btn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-pine hover:bg-pineLight text-cream font-semibold text-sm shadow-lg transition active:scale-95 border border-gold/40">
+                Descubrir el Bonus Track ❓
+            </button>
+        </section>
+
+        <!-- ======================================================
+             PASO 5: BONUS TRACK - LOS MOLLES + BAUTISMO DE BUCEO
+        ======================================================= -->
+        <section id="step-5" class="step-panel animate-step">
+            <div class="text-center mb-5">
+                <span class="inline-block px-3 py-1 rounded-full bg-gold/25 text-pine text-[11px] font-semibold uppercase tracking-wider border border-gold/50 mb-2">
+                    Paso 5 · Bonus Track
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-pine mb-1.5">
+                    ¡Vámonos a la playa! 🌊
+                </h2>
+                <p class="text-sm text-inkLight">
+                    Tu verdadero regalo de Navidad: una <strong>escapadita a Los Molles</strong>.
+                </p>
+            </div>
+
+            <!-- 1. Fin de semana -->
+            <div class="bg-white/95 rounded-3xl p-4 border border-gold/40 shadow-sm mb-4">
+                <p class="text-xs font-semibold uppercase tracking-wider text-pine mb-3 flex items-center gap-1.5">
+                    <span>📅</span> Elige el fin de semana (Enero)
+                </p>
+                <div id="weekend-chips" class="grid grid-cols-2 gap-2"></div>
+                <input id="custom-weekend-input" type="text" placeholder="Escribe la fecha que prefieras..." class="hidden mt-2.5 w-full text-sm bg-cream border border-gold/40 rounded-xl px-3.5 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-gold/50">
+            </div>
+
+            <!-- 2. Horario de ida -->
+            <div class="bg-white/95 rounded-3xl p-4 border border-gold/40 shadow-sm mb-4">
+                <p class="text-xs font-semibold uppercase tracking-wider text-pine mb-3 flex items-center gap-1.5">
+                    <span>🚗</span> Horario de ida
+                </p>
+                <div id="departure-chips" class="grid grid-cols-1 gap-2"></div>
+                <input id="custom-departure-input" type="text" placeholder="Escribe el horario de ida que te sirva..." class="hidden mt-2.5 w-full text-sm bg-cream border border-gold/40 rounded-xl px-3.5 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-gold/50">
+            </div>
+
+            <!-- 3. Horario de vuelta el domingo -->
+            <div class="bg-white/95 rounded-3xl p-4 border border-gold/40 shadow-sm mb-4">
+                <label for="return-time-input" class="text-xs font-semibold uppercase tracking-wider text-pine mb-2 flex items-center gap-1.5">
+                    <span>🌅</span> Vuelta: tú decides
+                </label>
+                <input id="return-time-input" type="text" placeholder="Escribe el día/horario que prefieras..." class="w-full text-sm bg-cream border border-gold/35 rounded-xl px-3.5 py-2.5 text-ink focus:outline-none focus:ring-2 focus:ring-gold/50">
+            </div>
+
+            <!-- Premio Extra: Bautismo de Buceo (oculto hasta que apriete) -->
+            <div class="mb-6">
+                <button id="reveal-prize-btn" type="button" class="w-full py-4 px-5 rounded-3xl bg-gradient-to-br from-pine via-pineLight to-pine text-cream border-2 border-gold shadow-lg flex items-center justify-center gap-2.5 transition active:scale-95">
+                    <span class="text-2xl">🎁</span>
+                    <span class="font-serif text-lg font-semibold">Apreta aquí para ver el Premio Extra</span>
+                </button>
+
+                <div id="prize-content" class="hidden bg-gradient-to-br from-pine via-pineLight to-pine text-cream rounded-3xl p-5 border-2 border-gold shadow-lg relative overflow-hidden animate-fade-in">
+                    <!-- Caricatura SVG de ambos buceando juntos -->
+                    <div class="w-full h-44 rounded-2xl overflow-hidden border border-gold/50 mb-4 bg-[#0D4C6E]">
+                        <svg viewBox="0 0 360 180" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#1E88B5"/>
+                                    <stop offset="100%" stop-color="#0A3A57"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="360" height="180" fill="url(#seaGrad)"/>
+                            <!-- Rayos de sol bajo el agua -->
+                            <polygon points="40,0 110,0 170,180 70,180" fill="rgba(255,255,255,0.08)"/>
+                            <polygon points="180,0 240,0 320,180 210,180" fill="rgba(255,255,255,0.06)"/>
+                            <!-- Burbujas -->
+                            <circle cx="120" cy="40" r="5" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                            <circle cx="132" cy="24" r="3" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                            <circle cx="242" cy="45" r="6" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                            <circle cx="230" cy="25" r="3.5" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                            <!-- Pececitos -->
+                            <g fill="#FFCA3A" opacity="0.9">
+                                <ellipse cx="62" cy="112" rx="11" ry="6"/><polygon points="51,112 43,106 43,118"/>
+                                <ellipse cx="304" cy="86" rx="10" ry="5.5"/><polygon points="314,86 322,80 322,92"/>
+                            </g>
+                            <!-- Buzo 1 (Jorge) -->
+                            <g transform="translate(120,96)">
+                                <rect x="-18" y="18" width="36" height="44" rx="12" fill="#1F3A32"/>
+                                <circle cx="0" cy="-2" r="21" fill="#F2C9A0"/>
+                                <!-- Pelo y lentes -->
+                                <path d="M-21,-5 C-21,-26 21,-26 21,-5 Z" fill="#2A231E"/>
+                                <rect x="-14" y="-9" width="28" height="12" rx="4" fill="#89E0FF" stroke="#1F3A32" stroke-width="2.5"/>
+                                <path d="M-7,11 Q0,16 7,11" fill="none" stroke="#2A231E" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+                            <!-- Buzo 2 (Victoria) -->
+                            <g transform="translate(240,96)">
+                                <rect x="-18" y="18" width="36" height="44" rx="12" fill="#7A2E3A"/>
+                                <circle cx="0" cy="-2" r="21" fill="#F7D5B4"/>
+                                <!-- Pelo y lentes -->
+                                <path d="M-22,2 C-24,-26 24,-26 22,2 L24,18 L14,18 L12,-5 L-12,-5 L-14,18 L-24,18 Z" fill="#3B2A22"/>
+                                <rect x="-14" y="-9" width="28" height="12" rx="4" fill="#89E0FF" stroke="#7A2E3A" stroke-width="2.5"/>
+                                <path d="M-6,11 Q0,16 6,11" fill="none" stroke="#2A231E" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+                            <!-- Corazón entre ambos -->
+                            <path d="M180,82 C175,74 164,78 164,87 C164,96 180,106 180,106 C180,106 196,96 196,87 C196,78 185,74 180,82 Z" fill="#FF595E"/>
+                            <!-- Arena y corales -->
+                            <path d="M0,158 Q90,148 180,158 T360,158 L360,180 L0,180 Z" fill="#D4B483"/>
+                        </svg>
+                    </div>
+                    <div class="text-center">
+                        <span class="inline-block text-[10px] uppercase tracking-[0.18em] text-goldLight font-bold mb-1">
+                            Premio Extra Desbloqueado ✨
+                        </span>
+                        <h3 class="font-serif text-xl font-semibold text-white leading-snug mb-1.5">
+                            Bautismo de Buceo en Los Molles (para los 2)
+                        </h3>
+                        <p class="text-xs text-cream/90 leading-relaxed">
+                            Los Molles es un lugar increíble para hacer buceo y me encantaría que me acompañes a vivir esta aventura bajo el agua juntos. 💙
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="to-step-6-btn" type="button" class="w-full py-4 px-6 rounded-2xl bg-burgundy hover:bg-burgundyLight text-cream font-semibold text-sm shadow-xl transition active:scale-95 border border-goldLight/30">
+                Ver mis tareitas y mi Ticket Final 🎟️
+            </button>
+        </section>
+
+        <!-- ======================================================
+             PASO 6: TAREITAS & "¡FELIZ NAVIDAD, VICTORIA!"
+        ======================================================= -->
+        <section id="step-6" class="step-panel animate-step">
+            <div class="text-center mb-5">
+                <span class="inline-block px-3 py-1 rounded-full bg-gold/25 text-pine text-[11px] font-semibold uppercase tracking-wider border border-gold/50 mb-2">
+                    Paso 6 · ¡Feliz Navidad!
+                </span>
+                <h2 class="font-serif text-3xl font-semibold text-pine">
+                    ¡Feliz Navidad, Victoria! ✨
+                </h2>
+            </div>
+
+            <!-- Ticket Dorado Final -->
+            <div class="bg-white rounded-3xl shadow-2xl border-2 border-gold/75 overflow-hidden mb-5">
+                <div class="bg-gradient-to-br from-pine via-pineLight to-pine text-cream px-6 py-5 text-center border-b-2 border-gold">
+                    <p class="text-[10px] uppercase tracking-[0.26em] text-goldLight font-semibold mb-1">
+                        Ticket Oficial de Escapada · Enero 2027
+                    </p>
+                    <h3 class="font-serif text-2xl font-semibold leading-snug">
+                        Los Molles: Cabaña +<br>Bautismo de Buceo para 2 🤿
+                    </h3>
+                </div>
+
+                <div class="p-6">
+                    <div class="space-y-3 mb-4 text-sm">
+                        <div class="flex justify-between gap-2 border-b border-gold/20 pb-2">
+                            <span class="text-inkLight">📅 Fin de semana</span>
+                            <span id="summary-weekend" class="font-semibold text-pine text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2 border-b border-gold/20 pb-2">
+                            <span class="text-inkLight">🚗 Ida</span>
+                            <span id="summary-departure" class="font-semibold text-pine text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2 border-b border-gold/20 pb-2">
+                            <span class="text-inkLight">🌅 Vuelta</span>
+                            <span id="summary-return" class="font-semibold text-pine text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-inkLight">🤿 Premio extra</span>
+                            <span class="font-semibold text-burgundy text-right">Bautismo de Buceo</span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-divider my-5"></div>
+
+                    <div class="mb-5">
+                        <p class="text-[11px] uppercase tracking-wider text-burgundy font-bold mb-3">
+                            📝 Tus tareitas para el viaje
+                        </p>
+                        <div id="tasks-checklist" class="space-y-2.5"></div>
+                    </div>
+
+                    <button id="copy-wa-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-pine hover:bg-pineLight text-cream font-semibold text-sm shadow-lg shadow-pine/20 flex items-center justify-center gap-2 transition active:scale-95 border border-gold/40">
+                        <span>Copiar resumen para WhatsApp</span>
+                        <span>📲</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button id="restart-btn" type="button" class="text-xs font-semibold text-pine/75 hover:text-burgundy underline underline-offset-4 transition py-2">
+                    Volver a ver el regalo desde el inicio ↺
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast de confirmación -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-pine text-cream px-5 py-2.5 rounded-full shadow-xl text-xs font-semibold whitespace-nowrap border border-gold/50"></div>
+
+    <!-- ==========================================================
+         JAVASCRIPT: CONFIG EDITABLE Y LÓGICA COMPLETA
+    =========================================================== -->
+    <script>
+        /* ----------------------------------------------------------
+           HELPER: Genera avatares SVG inline como fallback si una
+           imagen externa o local aún no está disponible.
+        ----------------------------------------------------------- */
+        const svgAvatar = (label, bg = '#1F3A32', fg = '#E8D2AC') =>
+            'data:image/svg+xml;utf8,' + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+                    <rect width="200" height="200" fill="${bg}"/>
+                    <circle cx="100" cy="78" r="34" fill="${fg}" opacity="0.92"/>
+                    <path d="M40 185 C40 135 160 135 160 185" fill="${fg}" opacity="0.92"/>
+                    <text x="100" y="190" text-anchor="middle" font-family="sans-serif" font-size="13" fill="${bg}" font-weight="bold">${label}</text>
+                </svg>
+            `);
+
+        /* ----------------------------------------------------------
+           CONFIG: Edita aquí tus enlaces directos de imágenes,
+           textos, fechas y tareitas.
+        ----------------------------------------------------------- */
+        const CONFIG = {
+            nombre: 'Victoria',
+
+            // Paso 1: Video de YouTube real (sin iframe automático para evitar Error 153)
+            villancicoYoutubeId: 'WzZzCwoY1H8',
+            villancicoYoutubeUrl: 'https://youtu.be/WzZzCwoY1H8?si=nYxSgWc-PlTplr6v',
+
+            // Fotos de Jorge para el botón "Saltar" (se alternan en los 8 intentos)
+            fotosJorge: [
+                'https://i.postimg.cc/gkF5dHP2/Screenshot-20261223-022754-Gallery.jpg',
+                'https://i.postimg.cc/VsbT3H2k/Screenshot-20261223-022842-Gallery.jpg',
+                'https://i.postimg.cc/QxGPsJrh/Screenshot-20261223-022900-Gallery.jpg',
+                'https://i.postimg.cc/PrschQkq/Screenshot-20261223-022736-Gallery.jpg'
+            ],
+            fotoJorgeFallback: svgAvatar('JORGE', '#7A2E3A', '#FAF6F0'),
+
+            // Paso 2: Imagen oculta bajo el Raspe y Gane
+            fotoRaspe: 'https://i.postimg.cc/tRVfLm8G/1798004311969(3).jpg',
+
+            // Paso 3: Foto/caricatura de Victoria haciendo caritas locas + foto de Jorge para la broma
+            fotoEllaCarita: 'https://i.postimg.cc/kX3Z9vdr/1798004311969(1).jpg',
+            fotoEllaCaritaFallback: svgAvatar('CARITA LOCA', '#EFE7DA', '#1F3A32'),
+            miFotoRegalo: 'https://i.postimg.cc/gkF5dHP2/Screenshot-20261223-022754-Gallery.jpg',
+
+            // Paso 4: Los 3 momentos favoritos ("Ábreme")
+            momentos: [
+                {
+                    id: 'm1',
+                    frontTitle: 'Momento #1 · Ábreme',
+                    title: 'Un momento especial',
+                    foto: 'https://i.postimg.cc/DzXjtSYB/1798004311969(4).jpg',
+                    fallback: svgAvatar('RECUERDO 1', '#EFE7DA', '#7A2E3A'),
+                    texto: '¡Mírate esa fotito! Me encanta cada detalle tuyo y qué alegría haberte encontrado en esta vida para seguir sumando sonrisas juntos.'
+                },
+                {
+                    id: 'm2',
+                    frontTitle: 'Momento #2 · Ábreme',
+                    title: 'Haciendo cositas juntitos',
+                    foto: 'https://i.postimg.cc/tRVfLm8G/1798004311969(3).jpg',
+                    fallback: svgAvatar('RECUERDO 2', '#E5EDE9', '#1F3A32'),
+                    texto: 'Me encanta compartir momentos y panoramas contigo. (Disclaimer oficial: como no te gusta mucho sacarte fotitos, hubo que reciclar esta... ¡pero no es ningún problema! 😄🤍)'
+                },
+                {
+                    id: 'm3',
+                    frontTitle: 'Momento #3 · Ábreme',
+                    title: 'Tus detallitos del día a día',
+                    foto: 'https://i.postimg.cc/QxGPsJrG/1798004311969(2).jpg',
+                    fallback: svgAvatar('RECUERDO 3', '#EFE7DA', '#C59B5F'),
+                    texto: 'Esto es algo que me gusta muchísimo de ti: que me mandes fotitos y detallitos así de la nada. Siempre logras sacarme una sonrisa. ✨'
+                }
+            ],
+
+            // Paso 5: Opciones de escapada a Los Molles (Enero)
+            finesDeSemana: ['16-17 de Ene', '22-24 de Ene', '30-31 de Ene', 'Otro'],
+            horariosSalida: ['Viernes desde las 4:00 PM', 'Sábado bien tempranito', 'Otro'],
+
+            // Paso 6: Tareitas para el viaje
+            tareitas: [
+                { id: 't1', text: 'Armar la playlist para el viaje 🎶' },
+                { id: 't2', text: 'Llevar una mantita 🧣' },
+                { id: 't3', text: 'Comidita para chanchear en el auto mientras llegamos a la playita 🍿🍫' }
+            ]
+        };
+
+        /* ----------------------------------------------------------
+           ESTADO GLOBAL
+        ----------------------------------------------------------- */
+        const state = {
+            step: 1,
+            dodgeCount: 0,
+            scratchDone: false,
+            openedMoments: [],
+            weekend: CONFIG.finesDeSemana[0],
+            customWeekend: '',
+            departure: CONFIG.horariosSalida[0],
+            customDeparture: '',
+            returnTime: 'Tú decides',
+            checkedTasks: []
+        };
+
+        let synthInterval = null;
+        let audioCtx = null;
+        let toastTimer = null;
+
+        /* ----------------------------------------------------------
+           INICIALIZACIÓN
+        ----------------------------------------------------------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            const coverScreen = document.getElementById('cover-screen');
+            const openCoverBtn = document.getElementById('open-gift-cover-btn');
+            if (openCoverBtn && coverScreen) {
+                openCoverBtn.addEventListener('click', () => {
+                    coverScreen.classList.add('opacity-0', 'pointer-events-none');
+                    setTimeout(() => {
+                        coverScreen.classList.add('hidden');
+                        placeDodgeButtonInsideZone();
+                    }, 600);
+                });
+            }
+
+            initStep1();
+            initStep2();
+            initStep3();
+            initStep4();
+            initStep5();
+            initStep6();
+            goToStep(1);
+        });
+
+        /* ----------------------------------------------------------
+           NAVEGACIÓN ENTRE LOS 6 PASOS
+        ----------------------------------------------------------- */
+        function goToStep(stepNum) {
+            state.step = stepNum;
+            document.querySelectorAll('.step-panel').forEach((panel, i) => {
+                panel.classList.toggle('active', i + 1 === stepNum);
+            });
+
+            document.getElementById('step-indicator').textContent = `Paso ${stepNum} de 6`;
+            document.getElementById('progress-bar').style.width = `${(stepNum / 6) * 100}%`;
+
+            const dodgeBtn = document.getElementById('dodge-btn');
+            if (stepNum === 1) {
+                dodgeBtn.classList.remove('hidden');
+                placeDodgeButtonInsideZone();
+            } else {
+                dodgeBtn.classList.add('hidden');
+                stopSynth();
+            }
+
+            if (stepNum === 2 && !state.scratchDone) {
+                setTimeout(setupScratchCanvas, 60);
+            }
+
+            if (stepNum === 6) {
+                updateTicketSummary();
+                launchConfetti();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ----------------------------------------------------------
+           PASO 1: VILLANCICO + BOTÓN "SALTAR" (8 INTENTOS)
+        ----------------------------------------------------------- */
+        function initStep1() {
+            document.getElementById('yt-cover').href = CONFIG.villancicoYoutubeUrl;
+            document.getElementById('yt-external-link').href = CONFIG.villancicoYoutubeUrl;
+            document.getElementById('yt-thumb').src = `https://img.youtube.com/vi/${CONFIG.villancicoYoutubeId}/hqdefault.jpg`;
+
+            const faceImg = document.getElementById('dodge-face-img');
+            faceImg.src = CONFIG.fotosJorge[0];
+            faceImg.onerror = () => { faceImg.src = CONFIG.fotoJorgeFallback; };
+
+            document.getElementById('play-synth-btn').addEventListener('click', () => {
+                if (synthInterval) {
+                    stopSynth();
+                } else {
+                    startFestiveSynth();
+                }
+            });
+
+            const totalTries = 8;
+            const dodgeMessages = [
+                '¡Casii! 😜',
+                '¡Más rápido po!',
+                'Todavía no te cambia la vida 😂',
+                '¿De verdad te quieres saltar esto?',
+                '¡Atrápame si puedes! 🏃‍♂️',
+                'Ya falta poquito...',
+                'Ya, ahora sí, último intento 😅'
+            ];
+
+            document.getElementById('dodge-btn').addEventListener('click', () => {
+                state.dodgeCount++;
+                document.getElementById('dodge-counter').textContent = `Intento ${Math.min(state.dodgeCount, totalTries)} de ${totalTries}`;
+
+                if (state.dodgeCount < totalTries) {
+                    document.getElementById('dodge-msg').textContent = dodgeMessages[state.dodgeCount - 1];
+                    faceImg.src = CONFIG.fotosJorge[state.dodgeCount % CONFIG.fotosJorge.length];
+                    moveDodgeButtonRandomly();
+                } else {
+                    showToast('¡Lo lograste! Ahora a probar suerte en el raspe ✨');
+                    goToStep(2);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (state.step === 1 && state.dodgeCount === 0) {
+                    placeDodgeButtonInsideZone();
+                }
+            });
+        }
+
+        function placeDodgeButtonInsideZone() {
+            const zone = document.getElementById('dodge-zone');
+            const btn = document.getElementById('dodge-btn');
+            const rect = zone.getBoundingClientRect();
+            const btnW = btn.offsetWidth || 216;
+            const btnH = btn.offsetHeight || 104;
+            btn.style.left = `${Math.max(12, rect.left + (rect.width - btnW) / 2)}px`;
+            btn.style.top = `${Math.max(12, rect.top + (rect.height - btnH) / 2)}px`;
+        }
+
+        function moveDodgeButtonRandomly() {
+            const btn = document.getElementById('dodge-btn');
+            const pad = 16;
+            const maxX = Math.max(pad, window.innerWidth - btn.offsetWidth - pad);
+            const maxY = Math.max(90, window.innerHeight - btn.offsetHeight - pad);
+            const randX = Math.floor(pad + Math.random() * (maxX - pad));
+            const randY = Math.floor(90 + Math.random() * (maxY - 90));
+            btn.style.left = `${randX}px`;
+            btn.style.top = `${randY}px`;
+        }
+
+        function startFestiveSynth() {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                // Melodía de "Jingle Bells" adaptada con aire de sitar y drone (tanpura) indio
+                const notes = [
+                    329.63, 329.63, 329.63, 0, // Jin-gle bells
+                    329.63, 329.63, 329.63, 0, // Jin-gle bells
+                    329.63, 392.00, 261.63, 293.66, 329.63, 0, 0, 0, // Jin-gle all the way
+                    349.23, 349.23, 349.23, 349.23, // Oh what fun
+                    349.23, 329.63, 329.63, 329.63, // it is to ride
+                    329.63, 293.66, 293.66, 329.63, 293.66, 0, 392.00, 0 // in a one-horse o-pen sleigh
+                ];
+                let idx = 0;
+
+                document.getElementById('synth-icon').textContent = '⏸️';
+                document.getElementById('synth-label').textContent = 'Pausar villancico';
+
+                // Drone grave continuo estilo tanpura (Do y Sol)
+                const droneOsc1 = audioCtx.createOscillator();
+                const droneOsc2 = audioCtx.createOscillator();
+                const droneGain = audioCtx.createGain();
+                droneOsc1.type = 'sawtooth';
+                droneOsc2.type = 'triangle';
+                droneOsc1.frequency.setValueAtTime(130.81, audioCtx.currentTime); // Do3
+                droneOsc2.frequency.setValueAtTime(196.00, audioCtx.currentTime); // Sol3
+
+                const droneFilter = audioCtx.createBiquadFilter();
+                droneFilter.type = 'lowpass';
+                droneFilter.frequency.setValueAtTime(320, audioCtx.currentTime);
+
+                droneGain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+                droneOsc1.connect(droneFilter);
+                droneOsc2.connect(droneFilter);
+                droneFilter.connect(droneGain);
+                droneGain.connect(audioCtx.destination);
+                droneOsc1.start();
+                droneOsc2.start();
+
+                window._indianDroneNodes = [droneOsc1, droneOsc2];
+
+                const playNote = () => {
+                    const freq = notes[idx % notes.length];
+                    if (freq > 0) {
+                        const osc = audioCtx.createOscillator();
+                        const filter = audioCtx.createBiquadFilter();
+                        const gain = audioCtx.createGain();
+
+                        // Timbre brillante tipo sitar / harmonium
+                        osc.type = 'sawtooth';
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(freq * 2.2, audioCtx.currentTime);
+                        filter.Q.setValueAtTime(2.5, audioCtx.currentTime);
+
+                        // Deslizamiento típico indio (meend / gamaka)
+                        osc.frequency.setValueAtTime(freq * 0.94, audioCtx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(freq, audioCtx.currentTime + 0.06);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, audioCtx.currentTime + 0.14);
+                        osc.frequency.exponentialRampToValueAtTime(freq, audioCtx.currentTime + 0.22);
+
+                        gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.26);
+
+                        osc.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.28);
+                    }
+                    idx++;
+                };
+
+                playNote();
+                synthInterval = setInterval(playNote, 260);
+            } catch {
+                showToast('Tu navegador bloqueó el audio, abre YouTube ↗');
+            }
+        }
+
+        function stopSynth() {
+            if (synthInterval) {
+                clearInterval(synthInterval);
+                synthInterval = null;
+            }
+            if (window._indianDroneNodes) {
+                window._indianDroneNodes.forEach(node => {
+                    try { node.stop(); } catch {}
+                });
+                window._indianDroneNodes = null;
+            }
+            document.getElementById('synth-icon').textContent = '🔊';
+            document.getElementById('synth-label').textContent = 'Tocar melodía festiva';
+        }
+
+        /* ----------------------------------------------------------
+           PASO 2: RASPE Y GANE INTERACTIVO
+        ----------------------------------------------------------- */
+        let scratchIsDrawing = false;
+
+        function initStep2() {
+            const secretImg = document.getElementById('scratch-secret-img');
+            secretImg.src = CONFIG.fotoRaspe;
+            secretImg.onerror = () => { secretImg.src = CONFIG.fotoEllaCaritaFallback; };
+
+            document.getElementById('solve-scratch-btn').addEventListener('click', completeScratch);
+            document.getElementById('to-step-3-btn').addEventListener('click', () => goToStep(3));
+
+            const canvas = document.getElementById('scratch-canvas');
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            const scratchAt = (e) => {
+                if (!scratchIsDrawing || state.scratchDone) return;
+                e.preventDefault();
+                const ctx = canvas.getContext('2d');
+                const { x, y } = getPos(e);
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 30, 0, Math.PI * 2);
+                ctx.fill();
+            };
+
+            const startDraw = (e) => {
+                if (state.scratchDone) return;
+                scratchIsDrawing = true;
+                scratchAt(e);
+            };
+
+            const endDraw = () => {
+                if (!scratchIsDrawing) return;
+                scratchIsDrawing = false;
+                checkScratchProgress();
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', scratchAt);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', scratchAt, { passive: false });
+            window.addEventListener('touchend', endDraw);
+        }
+
+        function setupScratchCanvas() {
+            const container = document.getElementById('scratch-container');
+            const canvas = document.getElementById('scratch-canvas');
+            const rect = container.getBoundingClientRect();
+            canvas.width = Math.max(280, Math.floor(rect.width));
+            canvas.height = Math.max(350, Math.floor(rect.height));
+            canvas.style.opacity = '1';
+            canvas.style.pointerEvents = 'auto';
+
+            const ctx = canvas.getContext('2d');
+            ctx.globalCompositeOperation = 'source-over';
+
+            // Lámina dorada metálica navideña
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#C59B5F');
+            grad.addColorStop(0.5, '#E8D2AC');
+            grad.addColorStop(1, '#B38749');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Textura sutil de puntitos
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            for (let i = 0; i < 60; i++) {
+                ctx.beginPath();
+                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 2 + Math.random() * 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Texto central de invitación
+            ctx.fillStyle = '#1F3A32';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 26px "Playfair Display", Georgia, serif';
+            ctx.fillText('RASPE Y GANE', canvas.width / 2, canvas.height / 2 - 10);
+            ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Desliza tu dedo aquí ✨', canvas.width / 2, canvas.height / 2 + 22);
+        }
+
+        function checkScratchProgress() {
+            if (state.scratchDone) return;
+            const canvas = document.getElementById('scratch-canvas');
+            const ctx = canvas.getContext('2d');
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let transparent = 0;
+            const step = 16; // Muestreo rápido
+            for (let i = 3; i < data.length; i += 4 * step) {
+                if (data[i] < 128) transparent++;
+            }
+            const total = data.length / (4 * step);
+            if (transparent / total > 0.42) {
+                completeScratch();
+            }
+        }
+
+        function completeScratch() {
+            if (state.scratchDone) return;
+            state.scratchDone = true;
+            const canvas = document.getElementById('scratch-canvas');
+            canvas.style.opacity = '0';
+            canvas.style.pointerEvents = 'none';
+
+            document.getElementById('scratch-status').classList.add('hidden');
+            document.getElementById('solve-scratch-btn').classList.add('hidden');
+            document.getElementById('scratch-reveal-msg').classList.remove('hidden');
+
+            playCelebrationSound();
+            launchConfetti();
+        }
+
+        function playCelebrationSound() {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const start = audioCtx.currentTime + times[i];
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.12, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.38);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.4);
+                });
+            } catch {
+                // Si el navegador bloquea el audio, el confeti igual celebra
+            }
+        }
+
+        function onPuzzleSolved() {
+            if (state.puzzleSolved) return;
+            state.puzzleSolved = true;
+            document.getElementById('puzzle-status').textContent = '¡IKEA armado con éxito! 🎉';
+            launchConfetti();
+            setTimeout(() => goToStep(3), 1200);
+        }
+
+        /* ----------------------------------------------------------
+           PASO 3: BROMITA DE NAVIDAD
+        ----------------------------------------------------------- */
+        let giftPhotoInterval = null;
+        let giftPhotoIndex = 0;
+
+        function initStep3() {
+            const funnyImg = document.getElementById('victoria-funny-img');
+            funnyImg.src = CONFIG.fotoEllaCarita;
+            funnyImg.onerror = () => { funnyImg.src = CONFIG.fotoEllaCaritaFallback; };
+
+            const giftImg = document.getElementById('sender-gift-img');
+            giftImg.src = CONFIG.fotosJorge[0];
+            giftImg.onerror = () => { giftImg.src = CONFIG.fotoJorgeFallback; };
+
+            document.getElementById('reveal-prank-btn').addEventListener('click', () => {
+                document.getElementById('prank-intro').classList.add('hidden');
+                document.getElementById('prank-party').classList.remove('hidden');
+                playPrankFanfare();
+                launchConfetti();
+
+                // Rotar entre las 4 fotos en la tarjeta de la bromita
+                clearInterval(giftPhotoInterval);
+                giftPhotoIndex = 0;
+                giftPhotoInterval = setInterval(() => {
+                    giftPhotoIndex = (giftPhotoIndex + 1) % CONFIG.fotosJorge.length;
+                    giftImg.src = CONFIG.fotosJorge[giftPhotoIndex];
+                }, 900);
+            });
+
+            document.getElementById('see-truth-btn').addEventListener('click', () => {
+                clearInterval(giftPhotoInterval);
+                playWarmJokeSound();
+                document.getElementById('prank-party').classList.add('hidden');
+                document.getElementById('prank-truth').classList.remove('hidden');
+            });
+
+            document.getElementById('to-step-4-btn').addEventListener('click', () => goToStep(4));
+        }
+
+        function playPrankFanfare() {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                // Fanfarria alegre tipo "¡Ta-dááá!" para la bromita de luces
+                const seq = [
+                    { f: 392.00, t: 0.00, d: 0.14 }, // Sol
+                    { f: 523.25, t: 0.14, d: 0.14 }, // Do
+                    { f: 659.25, t: 0.28, d: 0.14 }, // Mi
+                    { f: 783.99, t: 0.42, d: 0.18 }, // Sol
+                    { f: 659.25, t: 0.60, d: 0.12 }, // Mi
+                    { f: 1046.50, t: 0.72, d: 0.55 } // Do agudo
+                ];
+                seq.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const start = audioCtx.currentTime + n.t;
+                    osc.frequency.setValueAtTime(n.f, start);
+                    gain.gain.setValueAtTime(0.14, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + n.d + 0.02);
+                });
+            } catch {
+                // Silencioso si el navegador bloquea el audio
+            }
+        }
+
+        function playWarmJokeSound() {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                // Acorde suave y simpático para "¡Era bromita!"
+                const seq = [
+                    { f: 523.25, t: 0.00, d: 0.18 }, // Do
+                    { f: 493.88, t: 0.16, d: 0.18 }, // Si
+                    { f: 440.00, t: 0.32, d: 0.22 }, // La
+                    { f: 392.00, t: 0.52, d: 0.45 }  // Sol
+                ];
+                seq.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const start = audioCtx.currentTime + n.t;
+                    osc.frequency.setValueAtTime(n.f, start);
+                    gain.gain.setValueAtTime(0.11, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + n.d + 0.02);
+                });
+            } catch {
+                // Silencioso si el navegador bloquea el audio
+            }
+        }
+
+        /* ----------------------------------------------------------
+           PASO 4: LOS 3 MOMENTOS FAVORITOS ("ÁBREME")
+        ----------------------------------------------------------- */
+        function initStep4() {
+            renderMoments();
+            document.getElementById('to-step-5-btn').addEventListener('click', () => goToStep(5));
+        }
+
+        function renderMoments() {
+            const grid = document.getElementById('moments-grid');
+            grid.innerHTML = '';
+
+            CONFIG.momentos.forEach(m => {
+                const isOpen = state.openedMoments.includes(m.id);
+                const card = document.createElement('div');
+                card.className = 'bg-white/95 rounded-3xl border border-gold/45 shadow-md overflow-hidden transition-all';
+
+                if (!isOpen) {
+                    card.innerHTML = `
+                        <button type="button" class="w-full p-6 text-center flex flex-col items-center justify-center hover:bg-creamDark/60 transition active:scale-95">
+                            <span class="text-4xl mb-2">✉️</span>
+                            <p class="font-serif text-lg font-semibold text-pine">${m.frontTitle}</p>
+                            <span class="mt-2 inline-block px-4 py-1.5 rounded-full bg-burgundy text-cream text-xs font-semibold">Ábreme</span>
+                        </button>
+                    `;
+                    card.querySelector('button').addEventListener('click', () => {
+                        state.openedMoments.push(m.id);
+                        renderMoments();
+                    });
+                } else {
+                    card.innerHTML = `
+                        <div class="p-4 animate-fade-in">
+                            <img src="${m.foto}" alt="${m.title}" class="w-full h-56 object-cover rounded-2xl mb-3 bg-creamDark border border-gold/30" onerror="this.src='${m.fallback}'">
+                            <p class="text-[11px] uppercase tracking-wider text-burgundy font-semibold mb-1">Abierto ✓</p>
+                            <h3 class="font-serif text-xl font-semibold text-pine mb-1.5">${m.title}</h3>
+                            <p class="text-sm text-inkLight leading-relaxed">${m.texto}</p>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+        }
+
+        /* ----------------------------------------------------------
+           PASO 5: BONUS TRACK - LOS MOLLES + BAUTISMO DE BUCEO
+        ----------------------------------------------------------- */
+        function initStep5() {
+            renderWeekendChips();
+            renderDepartureChips();
+
+            document.getElementById('custom-weekend-input').addEventListener('input', (e) => {
+                state.customWeekend = e.target.value.trim();
+            });
+
+            document.getElementById('custom-departure-input').addEventListener('input', (e) => {
+                state.customDeparture = e.target.value.trim();
+            });
+
+            document.getElementById('return-time-input').addEventListener('input', (e) => {
+                state.returnTime = e.target.value.trim() || 'Tú decides';
+            });
+
+            document.getElementById('reveal-prize-btn').addEventListener('click', () => {
+                document.getElementById('reveal-prize-btn').classList.add('hidden');
+                document.getElementById('prize-content').classList.remove('hidden');
+                playCelebrationSound();
+                launchConfetti();
+            });
+
+            document.getElementById('to-step-6-btn').addEventListener('click', () => goToStep(6));
+        }
+
+        function renderWeekendChips() {
+            const c = document.getElementById('weekend-chips');
+            c.innerHTML = CONFIG.finesDeSemana.map(w => {
+                const active = state.weekend === w;
+                return `
+                    <button type="button" data-w="${w}" class="py-3 px-2 rounded-2xl text-xs font-semibold border transition active:scale-95 ${
+                        active ? 'bg-pine text-cream border-pine shadow-md' : 'bg-cream text-ink border-gold/40 hover:border-pine/50'
+                    }">${w}</button>
+                `;
+            }).join('');
+
+            const customInput = document.getElementById('custom-weekend-input');
+            customInput.classList.toggle('hidden', state.weekend !== 'Otro');
+
+            c.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.weekend = btn.dataset.w;
+                    renderWeekendChips();
+                    if (state.weekend === 'Otro') customInput.focus();
+                });
+            });
+        }
+
+        function renderDepartureChips() {
+            const c = document.getElementById('departure-chips');
+            c.innerHTML = CONFIG.horariosSalida.map(d => {
+                const active = state.departure === d;
+                return `
+                    <button type="button" data-d="${d}" class="py-3 px-4 rounded-2xl text-sm font-medium border transition active:scale-95 text-left flex items-center justify-between ${
+                        active ? 'bg-pineSoft text-pine border-pine font-semibold' : 'bg-cream text-ink border-gold/40 hover:border-pine/50'
+                    }">
+                        <span>${d}</span>
+                        <span>${active ? '✓' : ''}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const customInput = document.getElementById('custom-departure-input');
+            customInput.classList.toggle('hidden', state.departure !== 'Otro');
+
+            c.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.departure = btn.dataset.d;
+                    renderDepartureChips();
+                    if (state.departure === 'Otro') customInput.focus();
+                });
+            });
+        }
+
+        function renderDepartureChips() {
+            const c = document.getElementById('departure-chips');
+            c.innerHTML = CONFIG.horariosSalida.map(d => {
+                const active = state.departure === d;
+                return `
+                    <button type="button" data-d="${d}" class="py-3 px-4 rounded-2xl text-sm font-medium border transition active:scale-95 text-left flex items-center justify-between ${
+                        active ? 'bg-pineSoft text-pine border-pine font-semibold' : 'bg-cream text-ink border-gold/40 hover:border-pine/50'
+                    }">
+                        <span>${d}</span>
+                        <span>${active ? '✓' : ''}</span>
+                    </button>
+                `;
+            }).join('');
+
+            c.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.departure = btn.dataset.d;
+                    renderDepartureChips();
+                });
+            });
+        }
+
+        /* ----------------------------------------------------------
+           PASO 6: TAREITAS & TICKET DORADO FINAL
+        ----------------------------------------------------------- */
+        function initStep6() {
+            renderChecklist();
+
+            document.getElementById('copy-wa-btn').addEventListener('click', () => {
+                const tasksText = CONFIG.tareitas.map(t => {
+                    const mark = state.checkedTasks.includes(t.id) ? '✅' : '⬜';
+                    return `${mark} ${t.text}`;
+                }).join('\n');
+
+                const summary = `¡Feliz Navidad! Ya elegí todo para nuestra escapadita a Los Molles 🌊✨\n\n📅 Fin de semana: ${state.weekend}\n🚗 Ida: ${state.departure}\n🌅 Vuelta: ${state.returnTime}\n🤿 Premio extra: ¡Bautismo de Buceo en Los Molles para los 2!\n\n📝 Mis tareitas para el viaje:\n${tasksText}`;
+
+                const ta = document.createElement('textarea');
+                ta.value = summary;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('¡Resumen copiado! Pégalo en WhatsApp 📲');
+                } catch {
+                    showToast('No se pudo copiar automáticamente');
+                }
+                document.body.removeChild(ta);
+            });
+
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                state.dodgeCount = 0;
+                state.scratchDone = false;
+                document.getElementById('dodge-counter').textContent = 'Intento 0 de 8';
+                document.getElementById('dodge-msg').textContent = '¿Quieres saltar esta obra maestra? Atrapa mi cara 👇';
+                document.getElementById('dodge-face-img').src = CONFIG.fotosJorge[0];
+                document.getElementById('scratch-status').classList.remove('hidden');
+                document.getElementById('solve-scratch-btn').classList.remove('hidden');
+                document.getElementById('scratch-reveal-msg').classList.add('hidden');
+                document.getElementById('prank-intro').classList.remove('hidden');
+                document.getElementById('prank-party').classList.add('hidden');
+                document.getElementById('prank-truth').classList.add('hidden');
+                goToStep(1);
+            });
+        }
+
+        function renderChecklist() {
+            const list = document.getElementById('tasks-checklist');
+            list.innerHTML = CONFIG.tareitas.map(t => {
+                const checked = state.checkedTasks.includes(t.id);
+                return `
+                    <label class="flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition ${
+                        checked ? 'bg-pineSoft border-pine/40' : 'bg-cream border-gold/35'
+                    }">
+                        <input type="checkbox" data-tid="${t.id}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#1F3A32] rounded">
+                        <span class="text-sm text-ink leading-snug ${checked ? 'line-through opacity-75' : ''}">${t.text}</span>
+                    </label>
+                `;
+            }).join('');
+
+            list.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+                chk.addEventListener('change', () => {
+                    const id = chk.dataset.tid;
+                    if (chk.checked) {
+                        if (!state.checkedTasks.includes(id)) state.checkedTasks.push(id);
+                    } else {
+                        state.checkedTasks = state.checkedTasks.filter(x => x !== id);
+                    }
+                    renderChecklist();
+                });
+            });
+        }
+
+        function updateTicketSummary() {
+            const finalWeekend = state.weekend === 'Otro'
+                ? (state.customWeekend || 'Por definir (Otro)')
+                : state.weekend;
+            const finalDeparture = state.departure === 'Otro'
+                ? (state.customDeparture || 'Por definir (Otro)')
+                : state.departure;
+
+            document.getElementById('summary-weekend').textContent = finalWeekend;
+            document.getElementById('summary-departure').textContent = finalDeparture;
+            document.getElementById('summary-return').textContent = state.returnTime;
+        }
+
+        /* ----------------------------------------------------------
+           TOAST & CONFETI
+        ----------------------------------------------------------- */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden', 'animate-toast');
+            void toast.offsetWidth;
+            toast.classList.add('animate-toast');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#C59B5F', '#E8D2AC', '#1F3A32', '#7A2E3A', '#FFDB00', '#0058A3'];
+            const pieces = Array.from({ length: 70 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -15 - Math.random() * 140,
+                size: 5 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.2 + Math.random() * 3.4,
+                vx: (Math.random() - 0.5) * 2.4,
+                rot: Math.random() * 360,
+                vrot: (Math.random() - 0.5) * 9,
+                alpha: 1
+            }));
+
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                pieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vrot;
+                    if (frame > 95) p.alpha = Math.max(0, p.alpha - 0.02);
+                    if (p.alpha > 0 && p.y < canvas.height + 20) {
+                        alive = true;
+                        ctx.save();
+                        ctx.globalAlpha = p.alpha;
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                        ctx.restore();
+                    }
+                });
+                frame++;
+                if (alive && frame < 190) {
+                    requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
